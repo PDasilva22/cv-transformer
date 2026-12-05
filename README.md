@@ -318,7 +318,7 @@ Ollama del host, el compose ya apunta a `host.docker.internal`.
 - [x] Post-procesador de normalización
 - [x] Smart model selector
 - [x] OCR para PDFs escaneados (Tesseract — fallback automático)
-- [ ] Más plantillas (Modern, Creative, Academic)
+- [x] Más plantillas (Modern, Creative, Academic — `template=` en /api/build, lista en /api/templates)
 - [x] Exportar a LaTeX (`format=tex` en /api/build)
 - [ ] Compartición con link temporal
 - [x] Docker deploy one-click (`docker compose up`)
