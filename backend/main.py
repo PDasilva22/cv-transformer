@@ -23,6 +23,7 @@ from providers.ollama import list_ollama_models
 from generators.harvard_pdf import generate_harvard_pdf
 from generators.harvard_docx import generate_harvard_docx
 from generators.harvard_md import generate_harvard_md, extract_text_from_markdown
+from generators.harvard_latex import generate_harvard_latex
 
 # ── Logging ──
 logging.basicConfig(
@@ -467,10 +468,14 @@ async def build_cv(data: dict):
             with open(result_path, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2, ensure_ascii=False)
             media_type = "application/json"
+        elif output_format == "tex":
+            result_path = str(output_path) + ".tex"
+            with open(result_path, "w", encoding="utf-8") as f:
+                f.write(generate_harvard_latex(data))
+            media_type = "application/x-tex"
         else:
             result_path = generate_harvard_pdf(data, str(output_path) + ".pdf")
             media_type = "application/pdf"
-
         analytics["total_transforms"] += 1
         return FileResponse(result_path, media_type=media_type,
             filename=f"CV_Harvard_{data.get('personal', {}).get('nombre', 'output')}.{output_format}")
