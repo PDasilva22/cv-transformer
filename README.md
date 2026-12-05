@@ -13,6 +13,9 @@
   <i>PDF · DOCX · Markdown · JSON — con Ollama, OpenRouter, DeepSeek o NVIDIA.</i>
 </p>
 
+> 📁 **Compañero:** [cv-tracker](https://github.com/PDasilva22/cv-tracker) — versiona cada candidatura y mantiene el historial completo (qué CV, a quién, cuándo).
+
+
 ---
 
 ## 🧠 ¿Qué es CV Transformer?
