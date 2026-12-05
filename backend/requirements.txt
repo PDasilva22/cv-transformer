@@ -1,0 +1,20 @@
+# CV Transformer — Dependencias
+# Instalación: pip install -r requirements.txt
+
+# Backend
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.9
+
+# Extracción PDF
+PyMuPDF>=1.23.0
+
+# IA (opcional por provider)
+requests>=2.31.0
+
+# Generación de documentos
+weasyprint>=60.0       # PDF desde HTML
+python-docx>=1.1.0     # DOCX
+
+# Utilidades
+python-dotenv>=1.0.0
