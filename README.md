@@ -165,6 +165,8 @@ ollama pull llama3.2     # fallback ligero
 | `/api/providers` | `GET` | Lista providers con estado y modelos |
 | `/api/parse-text` | `POST` | Debug: parsea texto sin archivo |
 | `/api/analytics` | `GET` | Estadísticas de uso |
+| `/api/share` | `POST` | Crea enlace temporal (TTL 1min–24h) |
+| `/api/share/{token}` | `GET` | Descarga el CV compartido (404 al expirar) |
 
 ### 📋 Ejemplos rápidos
 
@@ -320,7 +322,7 @@ Ollama del host, el compose ya apunta a `host.docker.internal`.
 - [x] OCR para PDFs escaneados (Tesseract — fallback automático)
 - [x] Más plantillas (Modern, Creative, Academic — `template=` en /api/build, lista en /api/templates)
 - [x] Exportar a LaTeX (`format=tex` en /api/build)
-- [ ] Compartición con link temporal
+- [x] Compartición con link temporal (`POST /api/share` → TTL 1min-24h, token opaco)
 - [x] Docker deploy one-click (`docker compose up`)
 - [ ] Integración con LinkedIn (importar perfil)
 

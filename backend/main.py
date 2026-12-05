@@ -25,6 +25,7 @@ from generators.harvard_docx import generate_harvard_docx
 from generators.harvard_md import generate_harvard_md, extract_text_from_markdown
 from generators.harvard_latex import generate_harvard_latex
 from generators.templates import list_templates
+from share import SHARES
 
 # ── Logging ──
 logging.basicConfig(
@@ -558,3 +559,43 @@ if __name__ == "__main__":
 async def api_templates():
     """Plantillas de estilo disponibles."""
     return {"templates": list_templates()}
+
+
+# ── Enlaces temporales para compartir ──────────────────────────────
+
+@app.post("/api/share")
+async def create_share(payload: dict):
+    """Crea un enlace temporal para un CV generado.
+
+    Body: {"job_id": "...", "filename": "CV.pdf", "ttl_minutes": 60}
+    """
+    job_id = payload.get("job_id")
+    if not job_id:
+        raise HTTPException(400, "job_id requerido")
+    filename = payload.get("filename", f"{job_id}.pdf")
+
+    # buscar el archivo generado (built_<job_id>.*)
+    candidates = sorted(OUTPUT_DIR.glob(f"built_{job_id}.*"))
+    if not candidates:
+        raise HTTPException(404, "CV no encontrado")
+    path = candidates[-1]
+
+    ttl = int(payload.get("ttl_minutes", 60))
+    token, expires = SHARES.create(str(path), filename, ttl)
+    from datetime import datetime, timezone
+    return {"share_url": f"/api/share/{token}",
+            "expires_at": datetime.fromtimestamp(
+                expires, tz=timezone.utc).isoformat()}
+
+
+@app.get("/api/share/{token}")
+async def get_shared(token: str):
+    """Sirve el CV compartido mientras el enlace no haya expirado."""
+    share = SHARES.resolve(token)
+    if share is None:
+        # expirado o inexistente: mismo 404, sin distinguir
+        raise HTTPException(404, "Enlace no disponible")
+    from pathlib import Path as _P
+    if not _P(share.path).exists():
+        raise HTTPException(404, "Enlace no disponible")
+    return FileResponse(share.path, filename=share.filename)
