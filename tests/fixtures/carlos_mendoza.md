@@ -1,6 +1,6 @@
 # Carlos Mendoza Vargas
 
-**Contacto:** [carlos.mendoza@email.com](mailto:carlos.mendoza@email.com) · +34 612 345 678 · Madrid, España · [LinkedIn](https://linkedin.com/in/carlosmendoza) · [GitHub](https://github.com/carlosdev)
+**Contacto:** [carlos.mendoza@email.com](mailto:carlos.mendoza@email.com) · +34 612 345 678 · Málaga, España · [LinkedIn](https://linkedin.com/in/carlosmendoza) · [GitHub](https://github.com/carlosdev)
 
 ## Resumen
 
@@ -8,8 +8,8 @@ Ingeniero de Software Senior con más de 8 años de experiencia en desarrollo ba
 
 ## Experiencia
 
-**TechMadrid** — *Lead Backend Engineer* `2021 - Presente`
-📍 Madrid
+**TechMálaga** — *Lead Backend Engineer* `2021 - Presente`
+📍 Málaga
 - Liderazgo técnico de equipo de 6 desarrolladores
 - Diseño e implementación de arquitectura de microservicios en AWS EKS
 - Reducción de latencia de API en un 65% mediante optimización de queries y caching con Redis
@@ -24,14 +24,14 @@ Ingeniero de Software Senior con más de 8 años de experiencia en desarrollo ba
 - ✅ Mentor de 3 desarrolladores junior
 
 **WebAgency** — *Full Stack Developer* `2016 - 2019`
-📍 Madrid
+📍 Málaga
 - Desarrollo full stack con Django + React para clientes enterprise
 - Gestión de infraestructura on-premise con Docker y Ansible
 - ✅ Automatización de deployments reduciendo errores humanos en un 90%
 
 ## Formación
 
-**Universidad Politécnica de Madrid** — Máster en Ingeniería Informática `2014 - 2016`
+**Universidad Politécnica de Málaga** — Máster en Ingeniería Informática `2014 - 2016`
 
 **Universidad de Granada** — Grado en Ingeniería Informática `2010 - 2014`
 📝 Matrícula de Honor en el TFG: "Sistema de recomendación con filtrado colaborativo"

@@ -16,7 +16,7 @@ Data Scientist con 5 años de experiencia en machine learning aplicado a fintech
 - ✅ Liderazgo de equipo de 3 data scientists junior
 
 **Fintech Analytics** — *Data Scientist* `2020 - 2023`
-📍 Madrid
+📍 Málaga
 - Modelos de credit scoring con XGBoost y LightGBM procesando 500K+ solicitudes/mes
 - Sistema de detección de anomalías en transacciones con autoencoders
 - ✅ Modelo de fraude redujo pérdidas en 1.2M€/año
