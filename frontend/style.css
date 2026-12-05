@@ -558,3 +558,38 @@ body {
 .enhance-card .score { font-size: 2rem; font-weight: 800; color: var(--accent); }
 .enhance-card ul { margin: 0; padding-left: 1.2rem; font-size: 0.78rem; color: var(--text-secondary); }
 .enhance-card ul li { margin-bottom: 0.25rem; }
+
+
+/* ── Fix e2e: heading semántico sin romper el header ── */
+.brand-heading {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+
+/* ── Fix e2e: grid de providers contenido, radios alcanzables ── */
+.provider-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+.provider-option input[type="radio"] {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    width: auto;
+    height: auto;
+    margin-right: 6px;
+}
+
+
+/* ── Fix e2e: estado vacío del historial visible en su vista ── */
+.view-panel { display: none; }
+.view-panel.active { display: block; }
+#history-empty { display: block; padding: 24px; text-align: center; }
