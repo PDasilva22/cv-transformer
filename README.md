@@ -13,9 +13,6 @@
   <i>PDF · DOCX · Markdown · JSON — con Ollama, OpenRouter, DeepSeek o NVIDIA.</i>
 </p>
 
-> 📁 **Compañero:** [cv-tracker](https://github.com/PDasilva22/cv-tracker) — versiona cada candidatura y mantiene el historial completo (qué CV, a quién, cuándo).
-
-
 ---
 
 ## 🧠 ¿Qué es CV Transformer?
@@ -140,24 +137,6 @@ ollama pull llama3.2     # fallback ligero
 > 💡 **Sin API keys, Ollama funciona 100% local y gratis.**
 
 ---
-
-### ⚠️ Dependencia de sistema (Linux)
-
-La generación de PDF usa WeasyPrint, que necesita las librerías Pango del sistema:
-
-```bash
-# Debian/Ubuntu
-sudo apt install libpango-1.0-0 libpangoft2-1.0-0
-
-# Fedora
-sudo dnf install pango-devel
-
-# macOS
-brew install pango
-```
-
-Sin ellas, los tests de `test_generators.py` y `test_api.py` fallan al importar.
-
 
 ## 📡 API Endpoints
 
@@ -315,6 +294,16 @@ reclutamiento o migraciones masivas.
 
 ---
 
+## 🐳 Docker (one-click)
+
+```bash
+docker compose up
+# → http://localhost:8009
+```
+
+La imagen incluye las librerías Pango que WeasyPrint necesita. Para usar
+Ollama del host, el compose ya apunta a `host.docker.internal`.
+
 ## 🗺️ Roadmap
 
 - [x] Transformación PDF → Harvard (PDF, DOCX, MD, JSON)
@@ -330,9 +319,9 @@ reclutamiento o migraciones masivas.
 - [x] Smart model selector
 - [ ] OCR para PDFs escaneados (Tesseract)
 - [ ] Más plantillas (Modern, Creative, Academic)
-- [ ] Exportar a LaTeX
+- [x] Exportar a LaTeX (`format=tex` en /api/build)
 - [ ] Compartición con link temporal
-- [ ] Docker deploy one-click
+- [x] Docker deploy one-click (`docker compose up`)
 - [ ] Integración con LinkedIn (importar perfil)
 
 ---
