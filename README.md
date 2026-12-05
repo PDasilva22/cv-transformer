@@ -317,7 +317,7 @@ Ollama del host, el compose ya apunta a `host.docker.internal`.
 - [x] Preview de ejemplo en la web
 - [x] Post-procesador de normalización
 - [x] Smart model selector
-- [ ] OCR para PDFs escaneados (Tesseract)
+- [x] OCR para PDFs escaneados (Tesseract — fallback automático)
 - [ ] Más plantillas (Modern, Creative, Academic)
 - [x] Exportar a LaTeX (`format=tex` en /api/build)
 - [ ] Compartición con link temporal
