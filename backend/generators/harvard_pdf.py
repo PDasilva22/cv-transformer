@@ -12,6 +12,11 @@ try:
 except ImportError:
     HAS_WEASYPRINT = False
 
+try:
+    from .templates import get_template_css
+except ImportError:
+    from generators.templates import get_template_css
+
 
 HARVARD_CSS = """
 @page {
@@ -87,7 +92,8 @@ h1 {
 """
 
 
-def generate_harvard_pdf(cv_data: dict, output_path: str) -> str:
+def generate_harvard_pdf(cv_data: dict, output_path: str,
+                            template: str = "harvard") -> str:
     """
     Genera un PDF con formato Harvard a partir de datos estructurados.
 
@@ -105,7 +111,9 @@ def generate_harvard_pdf(cv_data: dict, output_path: str) -> str:
     try:
         HTML(string=html).write_pdf(
             output_path,
-            stylesheets=[CSS(string=HARVARD_CSS)],
+            stylesheets=[CSS(string=(get_template_css(template)
+                                if template and template != "harvard"
+                                else HARVARD_CSS))],
         )
         return output_path
     except Exception as e:

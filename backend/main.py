@@ -24,6 +24,7 @@ from generators.harvard_pdf import generate_harvard_pdf
 from generators.harvard_docx import generate_harvard_docx
 from generators.harvard_md import generate_harvard_md, extract_text_from_markdown
 from generators.harvard_latex import generate_harvard_latex
+from generators.templates import list_templates
 
 # ── Logging ──
 logging.basicConfig(
@@ -455,6 +456,7 @@ async def build_cv(data: dict):
     try:
         job_id = uuid.uuid4().hex[:12]
         output_format = data.get("output_format", "pdf")
+        template = data.get("template", "harvard")
         output_path = OUTPUT_DIR / f"built_{job_id}"
 
         if output_format == "md":
@@ -474,7 +476,8 @@ async def build_cv(data: dict):
                 f.write(generate_harvard_latex(data))
             media_type = "application/x-tex"
         else:
-            result_path = generate_harvard_pdf(data, str(output_path) + ".pdf")
+            result_path = generate_harvard_pdf(data, str(output_path) + ".pdf",
+                                              template=template)
             media_type = "application/pdf"
         analytics["total_transforms"] += 1
         return FileResponse(result_path, media_type=media_type,
@@ -549,3 +552,9 @@ if __name__ == "__main__":
     import uvicorn
     logger.info("Iniciando CV Transformer Pro v2.0 en puerto 8009")
     uvicorn.run(app, host="127.0.0.1", port=8009)
+
+
+@app.get("/api/templates")
+async def api_templates():
+    """Plantillas de estilo disponibles."""
+    return {"templates": list_templates()}
