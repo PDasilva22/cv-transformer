@@ -6,7 +6,7 @@ import os
 import fitz  # PyMuPDF
 
 
-def extract_text_from_pdf(filepath: str) -> str:
+def extract_text_from_pdf(filepath: str, ocr: bool = True) -> str:
     """
     Extrae todo el texto de un PDF preservando el orden de lectura.
     Retorna un string con el contenido completo.
@@ -31,7 +31,20 @@ def extract_text_from_pdf(filepath: str) -> str:
             full_text.append("\n".join(page_text))
 
     doc.close()
-    return "\n\n".join(full_text)
+    result = "\n\n".join(full_text)
+
+    # PDF escaneado: sin capa de texto -> OCR
+    if not result.strip() and ocr:
+        if _tesseract_available():
+            try:
+                result = extract_text_ocr(filepath)
+            except Exception as e:
+                result = ""
+        else:
+            # fallback honesto: nada que hacer sin tesseract
+            result = ""
+
+    return result
 
 
 def extract_text_with_positions(filepath: str) -> list[dict]:
@@ -73,3 +86,38 @@ def extract_metadata(filepath: str) -> dict:
     }
     doc.close()
     return info
+
+
+# ── OCR para PDFs escaneados ──────────────────────────────────────
+
+def _tesseract_available() -> bool:
+    """True si pytesseract y el binario tesseract responden."""
+    try:
+        import pytesseract
+        pytesseract.get_tesseract_version()
+        return True
+    except Exception:
+        return False
+
+
+def _ocr_page(page, dpi: int = 150) -> str:
+    """Renderiza una página a imagen y la pasa por Tesseract."""
+    import pytesseract
+    from PIL import Image
+    import io
+    pix = page.get_pixmap(dpi=dpi)
+    img = Image.open(io.BytesIO(pix.tobytes("png")))
+    return pytesseract.image_to_string(img).strip()
+
+
+def extract_text_ocr(filepath: str) -> str:
+    """OCR completo de un PDF (una página tras otra)."""
+    doc = fitz.open(filepath)
+    full_text = []
+    for page_num, page in enumerate(doc, 1):
+        text = _ocr_page(page)
+        if text:
+            full_text.append(f"--- Página {page_num} ---")
+            full_text.append(text)
+    doc.close()
+    return "\n\n".join(full_text)
