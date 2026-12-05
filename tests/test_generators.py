@@ -18,7 +18,7 @@ CV_TEST_DATA = {
         "nombre": "María López",
         "email": "maria@email.com",
         "telefono": "+34 611 222 333",
-        "ubicacion": "Madrid, España",
+        "ubicacion": "Málaga, España",
         "linkedin": "linkedin.com/in/marialopez",
         "github": "",
         "web": "",
@@ -29,7 +29,7 @@ CV_TEST_DATA = {
             "empresa": "Google",
             "cargo": "Software Engineer",
             "fechas": "2020-2025",
-            "ubicacion": "Madrid",
+            "ubicacion": "Málaga",
             "descripcion": "Desarrollo de microservicios en Google Cloud.",
             "logros": ["Reduje latencia un 40%", "Lideré migración a Kubernetes"],
         }

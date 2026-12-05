@@ -355,5 +355,5 @@ MIT © 2025 — Libre para uso personal y comercial.
 
 <p align="center">
   <b>🧠 Potenciado por IA · Diseñado para humanos</b><br>
-  <sub>Hecho con ❤️ y mucho ☕ en Madrid</sub>
+  <sub>Hecho con ❤️ y mucho ☕ desde Málaga para el mundo</sub>
 </p>

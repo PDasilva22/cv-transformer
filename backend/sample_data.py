@@ -6,7 +6,7 @@ SAMPLE_CV = {
         "nombre": "Elena García Martínez",
         "email": "elena.garcia@email.com",
         "telefono": "+34 600 111 222",
-        "ubicacion": "Madrid, España",
+        "ubicacion": "Málaga, España",
         "linkedin": "linkedin.com/in/elenagarcia",
         "github": "github.com/elenadev",
         "web": "elenagarcia.dev",
@@ -18,7 +18,7 @@ SAMPLE_CV = {
             "empresa": "TechGlobal Solutions",
             "cargo": "Lead Software Engineer",
             "fechas": "2022 - Presente",
-            "ubicacion": "Madrid",
+            "ubicacion": "Málaga",
             "descripcion": "Liderazgo técnico de equipo de 8 desarrolladores en plataforma SaaS con 2M+ usuarios. Arquitectura de microservicios en AWS EKS con Go y Python.",
             "logros": [
                 "Reduje latencia de API en un 65% mediante optimización de queries y caching con Redis",
@@ -53,7 +53,7 @@ SAMPLE_CV = {
     ],
     "educacion": [
         {
-            "institucion": "Universidad Politécnica de Madrid",
+            "institucion": "Universidad Politécnica de Málaga",
             "titulo": "Máster en Ingeniería Informática",
             "campo": "Sistemas Distribuidos",
             "fechas": "2015 - 2017",

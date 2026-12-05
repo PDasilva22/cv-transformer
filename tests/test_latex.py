@@ -20,7 +20,7 @@ class TestGenerateLatex:
     def test_full_document_structure(self):
         data = {
             "personal": {"nombre": "Ana Torres", "email": "ana@ex.com",
-                         "ubicacion": "Madrid"},
+                         "ubicacion": "Málaga"},
             "resumenes": {"default": "Data Scientist"},
             "experiencia": [{"empresa": "HealthAI", "rol": "Senior DS",
                              "periodo": "2023-Presente", "ubicacion": "Barcelona",
