@@ -22,4 +22,7 @@ COPY frontend/ frontend/
 ENV OLLAMA_BASE_URL=http://host.docker.internal:11434
 
 EXPOSE 8009
-CMD ["python", "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8009"]
+
+# Los módulos del backend se importan sin prefijo: se arranca desde su directorio, como start.sh
+WORKDIR /app/backend
+CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8009"]

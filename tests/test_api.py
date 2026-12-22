@@ -115,6 +115,24 @@ class TestTransformEndpoint:
         assert resp.status_code in [400, 500]
 
 
+class TestTransformTextoInsuficiente:
+    def test_pdf_sin_texto_da_400_y_borra_la_subida(self, tmp_path, monkeypatch):
+        """Un PDF sin texto legible (escaneado sin OCR) da 400, no 500."""
+        import fitz
+        import main
+
+        monkeypatch.setattr(main, "UPLOAD_DIR", tmp_path)
+        doc = fitz.open()
+        doc.new_page()
+        resp = client.post(
+            "/api/transform",
+            files={"file": ("escaneado.pdf", doc.tobytes(), "application/pdf")},
+        )
+        assert resp.status_code == 400
+        assert "suficiente texto" in resp.json()["detail"]
+        assert list(tmp_path.iterdir()) == []
+
+
 class TestPreviewEndpoint:
     def test_preview_not_found(self):
         resp = client.get("/api/preview/nonexistent123")

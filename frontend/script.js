@@ -689,6 +689,7 @@ function init() {
     initToolbar();
     initModeTabs();
     initExampleButton();
+    initWizard();
     initEnhance();
     initLinkedIn();
     loadHistory();
@@ -728,6 +729,14 @@ function initExampleButton() {
 }
 
 // ── Wizard ──
+function initWizard() {
+    document.querySelectorAll('[data-wizard-goto]').forEach(btn => {
+        btn.addEventListener('click', () => wizardNext(btn.dataset.wizardGoto));
+    });
+    document.getElementById('btn-add-exp')?.addEventListener('click', addExperience);
+    document.getElementById('btn-build')?.addEventListener('click', buildCV);
+}
+
 function wizardNext(step) {
     document.querySelectorAll('.wizard-step').forEach(s => s.style.display = 'none');
     const target = document.querySelector(`.wizard-step[data-step="${step}"]`);

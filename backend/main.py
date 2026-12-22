@@ -194,7 +194,7 @@ async def transform_cv(
         raise HTTPException(500, f"Error al extraer texto del PDF: {e}")
 
     if not raw_text or len(raw_text.strip()) < 50:
-        cleanup(pdf_path)
+        cleanup(upload_path)
         analytics["total_errors"] += 1
         raise HTTPException(400, "El PDF no contiene suficiente texto. ¿Es un documento escaneado? Prueba con OCR.")
 
