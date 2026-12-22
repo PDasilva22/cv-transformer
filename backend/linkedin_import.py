@@ -130,6 +130,17 @@ SIN_SECCION = {
     "test scores": "resultados de exámenes",
 }
 
+# Nombre de cada sección en el aviso de exportación parcial
+SECCIONES = {
+    "positions": "experiencia",
+    "education": "formación",
+    "skills": "habilidades",
+    "languages": "idiomas",
+    "certifications": "certificaciones",
+    "email addresses": "email",
+    "phonenumbers": "teléfono",
+}
+
 NIVELES = {
     "native or bilingual": "nativo o bilingüe",
     "full professional": "competencia profesional completa",
@@ -467,10 +478,20 @@ def importar_zip(datos: bytes) -> tuple[dict, list[str]]:
     except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, ValueError) as e:
         raise LinkedInImportError("El archivo no es un ZIP válido o está dañado.") from e
 
-    for tipo, archivo in (("profile", "Profile.csv"), ("positions", "Positions.csv"),
-                          ("education", "Education.csv")):
-        if tipo not in encontrados:
-            avisos.append(f"El ZIP no incluye {archivo}; completa esos datos a mano.")
+    if "positions" not in encontrados and "education" not in encontrados:
+        # Pasa al marcar solo «Perfil» en LinkedIn: el ZIP trae únicamente Profile.csv
+        faltan = [texto for tipo, texto in SECCIONES.items() if tipo not in encontrados]
+        avisos.append(
+            f"LinkedIn te ha enviado un ZIP parcial, sin estos datos: {', '.join(faltan)}. "
+            "Pide el archivo completo en «Descargar tus datos» (puede tardar 24 horas) e impórtalo, "
+            "o complétalos a mano."
+        )
+    else:
+        for tipo, archivo in (("profile", "Profile.csv"), ("positions", "Positions.csv"),
+                              ("education", "Education.csv")):
+            if tipo not in encontrados:
+                avisos.append(f"El ZIP no incluye {archivo}; completa esos datos a mano.")
+    avisos.append("LinkedIn no incluye en el ZIP la dirección de tu perfil; añádela a mano si la quieres en el CV.")
     omitidos = [texto for clave, texto in SIN_SECCION.items() if clave in encontrados]
     if omitidos:
         avisos.append(f"El CV no tiene sección para: {', '.join(omitidos)}. No se han importado.")

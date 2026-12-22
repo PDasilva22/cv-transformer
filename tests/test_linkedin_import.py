@@ -39,6 +39,24 @@ def con_puestos(filas: str, cabecera="Company Name,Title,Description,Location,St
     return li.importar_zip(hacer_zip({"Positions.csv": f"{cabecera}\n{filas}\n"}))
 
 
+def test_zip_parcial_explica_que_falta_y_como_conseguirlo():
+    """Al marcar solo «Perfil», LinkedIn envía un ZIP con Profile.csv y nada más."""
+    perfil = (FIXTURES / "linkedin_es" / "Profile.csv").read_bytes()
+    cv, avisos = li.importar_zip(hacer_zip({"Profile.csv": perfil}))
+    assert cv["personal"]["nombre"] and not cv["experiencia"]
+    parcial = [a for a in avisos if "ZIP parcial" in a]
+    assert len(parcial) == 1
+    for seccion in ("experiencia", "formación", "habilidades", "idiomas", "certificaciones", "email", "teléfono"):
+        assert seccion in parcial[0]
+    assert "archivo completo" in parcial[0]
+    assert not any("no incluye" in a and ".csv" in a for a in avisos)
+
+
+def test_zip_completo_no_se_marca_como_parcial():
+    _, avisos = li.importar_zip(zip_fixture("es"))
+    assert not any("parcial" in a for a in avisos)
+
+
 @pytest.fixture
 def cv_es():
     return li.importar_zip(zip_fixture("es"))[0]
