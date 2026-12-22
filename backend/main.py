@@ -26,6 +26,7 @@ from generators.harvard_md import generate_harvard_md, extract_text_from_markdow
 from generators.harvard_latex import generate_harvard_latex
 from generators.templates import list_templates
 from share import SHARES
+from linkedin_import import LinkedInImportError, MAX_ZIP_BYTES, importar_linkedin
 
 # ── Logging ──
 logging.basicConfig(
@@ -486,6 +487,30 @@ async def build_cv(data: dict):
 
     except Exception as e:
         raise HTTPException(500, f"Error al generar CV: {e}")
+
+
+@app.post("/api/import/linkedin")
+def import_linkedin(
+    file: UploadFile = File(...),
+    provider: str = Form("openrouter"),
+    model: Optional[str] = Form(None),
+):
+    """
+    Importa el ZIP de datos (sin IA) o el PDF de perfil (con IA) de LinkedIn.
+    Devuelve los datos para revisarlos; el CV se genera después con /api/build.
+    """
+    # Endpoint síncrono: FastAPI lo ejecuta en un hilo y no bloquea el servidor
+    content = file.file.read(MAX_ZIP_BYTES + 1)
+    try:
+        origen, cv, avisos = importar_linkedin(content, provider, model)
+    except LinkedInImportError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        # Sin datos del perfil en el log
+        logger.error(f"Error importando de LinkedIn: {type(e).__name__}")
+        raise HTTPException(502, "La IA no ha podido analizar el PDF. Comprueba el proveedor "
+                                 "elegido o importa el ZIP, que no necesita IA.")
+    return {"origen": origen, "cv": cv, "avisos": avisos}
 
 
 @app.post("/api/enhance")

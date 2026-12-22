@@ -16,6 +16,7 @@ const STATE = {
     cvData: null,
     isProcessing: false,
     theme: 'dark',
+    localResult: null,   // {blob, filename} de un CV creado sin job_id
 };
 
 // ── DOM Cache ──
@@ -413,7 +414,8 @@ function initKeyboard() {
         if (mod && e.key === 'd') { e.preventDefault(); downloadCurrent(); }
         if (mod && e.key === 'b') { e.preventDefault(); toggleTheme(); }
         if (mod && e.key === 'h') { e.preventDefault(); switchToView('history'); }
-        if (e.key === '?' && !mod) { e.preventDefault(); toggleShortcuts(); }
+        const escribiendo = e.target.matches?.('input, textarea, select');
+        if (e.key === '?' && !mod && !escribiendo) { e.preventDefault(); toggleShortcuts(); }
         if (e.key === 'Escape') {
             DOM.shortcutsModal.style.display = 'none';
         }
@@ -421,7 +423,10 @@ function initKeyboard() {
 }
 
 function downloadCurrent() {
-    if (!STATE.jobId) return;
+    if (!STATE.jobId) {
+        if (STATE.localResult) downloadBlob(STATE.localResult.blob, STATE.localResult.filename);
+        return;
+    }
     window.open(`/api/preview/${STATE.jobId}`, '_blank');
 }
 
@@ -685,6 +690,7 @@ function init() {
     initModeTabs();
     initExampleButton();
     initEnhance();
+    initLinkedIn();
     loadHistory();
     renderHistory();
     updateClock();
@@ -810,6 +816,213 @@ async function buildCV() {
     } catch (err) {
         showError('Error', err.message);
     }
+}
+
+// ── LinkedIn ──
+const LI_CAMPOS = {
+    personal: [
+        ['nombre', 'Nombre completo *'], ['email', 'Email'], ['telefono', 'Teléfono'],
+        ['ubicacion', 'Ubicación'], ['linkedin', 'LinkedIn'], ['github', 'GitHub'], ['web', 'Web'],
+        ['resumen', 'Resumen profesional', 5],
+    ],
+    experiencia: [
+        ['empresa', 'Empresa'], ['cargo', 'Cargo'], ['fechas', 'Fechas'], ['ubicacion', 'Ubicación'],
+        ['descripcion', 'Descripción', 3], ['logros', 'Logros (uno por línea)', 3],
+    ],
+    educacion: [
+        ['institucion', 'Institución'], ['titulo', 'Título'], ['campo', 'Especialidad'], ['fechas', 'Fechas'],
+        ['notas', 'Notas', 2],
+    ],
+    proyectos: [['nombre', 'Nombre'], ['descripcion', 'Descripción', 2]],
+    listas: [
+        ['habilidades', 'Habilidades (una por línea)', 6], ['idiomas', 'Idiomas (uno por línea)', 3],
+        ['certificaciones', 'Certificaciones (una por línea)', 3],
+    ],
+};
+let liIds = 0;
+
+const liTexto = (v) => Array.isArray(v) ? v.join('\n') : (v == null ? '' : String(v));
+const liLineas = (s) => s.split('\n').map(l => l.trim()).filter(Boolean);
+
+// Los datos importados se asignan con .value/.textContent, nunca como HTML
+function liPintarCampos(contenedor, campos, datos) {
+    campos.forEach(([clave, etiqueta, filas]) => {
+        const grupo = document.createElement('div');
+        grupo.className = 'form-group' + (filas ? ' full' : '');
+        const label = document.createElement('label');
+        const control = document.createElement(filas ? 'textarea' : 'input');
+        control.id = label.htmlFor = `li-campo-${++liIds}`;
+        label.textContent = etiqueta;
+        if (filas) control.rows = filas; else control.type = 'text';
+        control.dataset.campo = clave;
+        control.value = liTexto(datos[clave]);
+        grupo.append(label, control);
+        contenedor.appendChild(grupo);
+    });
+}
+
+function liLeerCampos(contenedor) {
+    const datos = {};
+    contenedor.querySelectorAll('[data-campo]').forEach(c => { datos[c.dataset.campo] = c.value.trim(); });
+    return datos;
+}
+
+function liAnadirTarjeta(seccion, datos) {
+    const tarjeta = document.createElement('div');
+    tarjeta.className = 'exp-card';
+    const rejilla = document.createElement('div');
+    rejilla.className = 'form-grid';
+    liPintarCampos(rejilla, LI_CAMPOS[seccion], datos);
+    const quitar = document.createElement('button');
+    quitar.type = 'button';
+    quitar.className = 'li-remove';
+    quitar.textContent = 'Quitar';
+    quitar.setAttribute('aria-label', `Quitar ${datos.empresa || datos.institucion || datos.nombre || 'esta entrada'}`);
+    quitar.addEventListener('click', () => tarjeta.remove());
+    tarjeta.append(rejilla, quitar);
+    $(`#li-${seccion}`).appendChild(tarjeta);
+    return tarjeta;
+}
+
+function liMostrarRevision(cv, avisos) {
+    ['personal', 'experiencia', 'educacion', 'proyectos', 'listas'].forEach(s => $(`#li-${s}`).replaceChildren());
+    liPintarCampos($('#li-personal'), LI_CAMPOS.personal, { ...cv.personal, resumen: cv.resumen });
+    liPintarCampos($('#li-listas'), LI_CAMPOS.listas, cv);
+    ['experiencia', 'educacion', 'proyectos'].forEach(seccion => {
+        (cv[seccion] || []).forEach(e => liAnadirTarjeta(seccion, typeof e === 'string' ? { nombre: e } : e));
+    });
+
+    const lista = $('#li-avisos');
+    lista.replaceChildren(...avisos.map(texto => {
+        const li = document.createElement('li');
+        li.textContent = texto;
+        return li;
+    }));
+    lista.style.display = avisos.length ? '' : 'none';
+    $('#li-upload').style.display = 'none';
+    $('#li-review').style.display = '';
+}
+
+function liRecogerCV() {
+    const { resumen, ...personal } = liLeerCampos($('#li-personal'));
+    const listas = liLeerCampos($('#li-listas'));
+    const tarjetas = (seccion) => [...$(`#li-${seccion}`).children]
+        .map(liLeerCampos)
+        .filter(datos => Object.values(datos).some(Boolean));
+    return {
+        personal: { ...personal, idioma_cv: 'es' },
+        resumen,
+        experiencia: tarjetas('experiencia').map(e => ({ ...e, logros: liLineas(e.logros) })),
+        educacion: tarjetas('educacion'),
+        habilidades: liLineas(listas.habilidades),
+        idiomas: liLineas(listas.idiomas),
+        certificaciones: liLineas(listas.certificaciones),
+        proyectos: tarjetas('proyectos'),
+    };
+}
+
+function liError(mensaje) {
+    $('#li-error-detail').textContent = mensaje || '';
+    $('#li-error').style.display = mensaje ? 'flex' : 'none';
+}
+
+async function liPedir(boton, url, opciones) {
+    const contenido = [...boton.childNodes];
+    boton.disabled = true;
+    boton.innerHTML = '<span class="spinner-sm"></span> Procesando...';
+    liError('');
+    try {
+        const resp = await fetch(url, opciones);
+        if (!resp.ok) {
+            const err = await resp.json().catch(() => ({}));
+            throw new Error(typeof err.detail === 'string' ? err.detail : 'Error del servidor. Inténtalo de nuevo.');
+        }
+        return resp;
+    } finally {
+        boton.replaceChildren(...contenido);
+        boton.disabled = false;
+    }
+}
+
+function initLinkedIn() {
+    const archivo = $('#li-file');
+    const btnImportar = $('#li-import');
+
+    archivo.addEventListener('change', () => {
+        liError('');
+        btnImportar.disabled = !archivo.files.length;
+    });
+
+    btnImportar.addEventListener('click', async () => {
+        const datos = new FormData();
+        datos.append('file', archivo.files[0]);
+        datos.append('provider', $('#li-provider').value);
+        try {
+            const resp = await liPedir(btnImportar, '/api/import/linkedin', { method: 'POST', body: datos });
+            const { cv, avisos } = await resp.json();
+            liMostrarRevision(cv, avisos);
+        } catch (err) {
+            liError(err.message);
+        }
+    });
+
+    $$('[data-li-add]').forEach(btn => btn.addEventListener('click', () => {
+        liAnadirTarjeta(btn.dataset.liAdd, {}).querySelector('input').focus();
+    }));
+
+    $('#li-back').addEventListener('click', () => {
+        archivo.value = '';
+        btnImportar.disabled = true;
+        liError('');
+        $('#li-review').style.display = 'none';
+        $('#li-upload').style.display = '';
+    });
+
+    $('#li-format').addEventListener('change', (e) => { $('#li-template').disabled = e.target.value !== 'pdf'; });
+
+    $('#li-review').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cv = liRecogerCV();
+        if (!cv.personal.nombre) {
+            liError('Escribe el nombre completo.');
+            $('#li-personal input').focus();
+            return;
+        }
+        const formato = $('#li-format').value;
+        try {
+            const resp = await liPedir($('#li-generate'), '/api/build', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...cv, output_format: formato, template: $('#li-template').value }),
+            });
+            const blob = await resp.blob();
+            const filename = `CV_${cv.personal.nombre.replace(/[\\/:*?"<>|\s]+/g, '_')}.${formato}`;
+            STATE.jobId = null;
+            STATE.localResult = { blob, filename };
+            if (formato === 'pdf') {
+                DOM.previewEmpty.style.display = 'none';
+                DOM.previewResult.style.display = 'flex';
+                DOM.previewIframe.src = URL.createObjectURL(blob);
+                DOM.previewProviderBadge.textContent = 'LinkedIn';
+                DOM.previewTime.textContent = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+                switchToView('preview');
+                // El formulario es largo: sin esto la vista previa queda fuera de pantalla
+                $('.panel-output').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            downloadBlob(blob, filename);
+            notify('success', 'CV generado y descargado');
+        } catch (err) {
+            liError(err.message);
+        }
+    });
+}
+
+function downloadBlob(blob, filename) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 // ── Enhance ──

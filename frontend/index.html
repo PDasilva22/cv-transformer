@@ -80,6 +80,9 @@
                 <button class="mode-tab" data-mode="build" aria-selected="false">
                     <i class="bi bi-pencil-square"></i> Crear nuevo
                 </button>
+                <button class="mode-tab" data-mode="linkedin" aria-selected="false">
+                    <i class="bi bi-linkedin"></i> LinkedIn
+                </button>
                 <button class="mode-tab" data-mode="enhance" aria-selected="false">
                     <i class="bi bi-stars"></i> Mejorar
                 </button>
@@ -303,6 +306,102 @@
                         </div>
                         <div class="wizard-nav"><button class="btn-wizard-back" onclick="wizardNext(2)"><i class="bi bi-arrow-left"></i> Anterior</button><button class="btn-transform-premium" onclick="buildCV()"><i class="bi bi-stars"></i> Generar CV Harvard</button></div>
                     </div>
+                </div>
+            </div>
+
+            <!-- LINKEDIN MODE -->
+            <div class="mode-panel" id="mode-linkedin" style="display:none;">
+                <h2 class="section-title"><i class="bi bi-linkedin"></i> Importar desde LinkedIn</h2>
+
+                <!-- Paso 1: archivo -->
+                <div id="li-upload">
+                    <p class="li-hint">Descarga tus datos de LinkedIn y súbelos aquí. No te pedimos tu cuenta ni tu contraseña.</p>
+                    <details class="li-help" open>
+                        <summary>ZIP de tus datos (recomendado, sin IA)</summary>
+                        <ol>
+                            <li>En LinkedIn, desde un ordenador, abre <strong>Yo → Ajustes y privacidad → Privacidad de datos → Descargar tus datos</strong>.</li>
+                            <li>Elige los datos concretos: perfil, puestos, educación, aptitudes, idiomas, certificaciones, proyectos, correo y teléfono.</li>
+                            <li>Pulsa <strong>Solicitar archivo</strong>. LinkedIn te enviará un correo en unos minutos con la descarga.</li>
+                        </ol>
+                    </details>
+                    <details class="li-help">
+                        <summary>PDF de tu perfil (necesita IA)</summary>
+                        <ol>
+                            <li>En tu perfil de LinkedIn, desde un ordenador, pulsa <strong>Más</strong> o <strong>Recursos</strong>.</li>
+                            <li>Elige <strong>Guardar en PDF</strong>. LinkedIn solo lo ofrece con el perfil en inglés.</li>
+                        </ol>
+                        <p>El texto del PDF se envía al motor de IA que elijas. Con Ollama no sale de tu equipo.</p>
+                        <div class="form-group">
+                            <label for="li-provider">Motor de IA para el PDF</label>
+                            <select id="li-provider">
+                                <option value="openrouter">OpenRouter</option>
+                                <option value="ollama">Ollama (local)</option>
+                                <option value="deepseek">DeepSeek</option>
+                                <option value="nvidia">NVIDIA NIM</option>
+                            </select>
+                        </div>
+                    </details>
+                    <div class="form-group li-file">
+                        <label for="li-file">Archivo de LinkedIn (.zip o .pdf)</label>
+                        <input type="file" id="li-file" accept=".zip,.pdf">
+                    </div>
+                    <button class="btn-transform-premium" id="li-import" disabled><i class="bi bi-box-arrow-in-down"></i> Importar datos</button>
+                </div>
+
+                <!-- Paso 2: revisión -->
+                <form id="li-review" style="display:none;" novalidate>
+                    <p class="li-hint">Revisa y corrige los datos. El CV se genera con lo que dejes aquí.</p>
+                    <ul class="li-avisos" id="li-avisos" style="display:none;"></ul>
+
+                    <h3>Datos personales</h3>
+                    <div class="form-grid" id="li-personal"></div>
+
+                    <h3>Experiencia</h3>
+                    <div id="li-experiencia"></div>
+                    <button type="button" class="btn-add-exp" data-li-add="experiencia"><i class="bi bi-plus-circle"></i> Añadir experiencia</button>
+
+                    <h3>Formación</h3>
+                    <div id="li-educacion"></div>
+                    <button type="button" class="btn-add-exp" data-li-add="educacion"><i class="bi bi-plus-circle"></i> Añadir formación</button>
+
+                    <h3>Habilidades, idiomas y certificaciones</h3>
+                    <div class="form-grid" id="li-listas"></div>
+
+                    <h3>Proyectos</h3>
+                    <div id="li-proyectos"></div>
+                    <button type="button" class="btn-add-exp" data-li-add="proyectos"><i class="bi bi-plus-circle"></i> Añadir proyecto</button>
+
+                    <h3>Documento</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="li-format">Formato</label>
+                            <select id="li-format">
+                                <option value="pdf">PDF</option>
+                                <option value="docx">DOCX (Word)</option>
+                                <option value="md">Markdown</option>
+                                <option value="tex">LaTeX</option>
+                                <option value="json">JSON</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="li-template">Plantilla (solo PDF)</label>
+                            <select id="li-template">
+                                <option value="harvard">Harvard</option>
+                                <option value="modern">Modern</option>
+                                <option value="creative">Creative</option>
+                                <option value="academic">Academic</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="wizard-nav">
+                        <button type="button" class="btn-wizard-back" id="li-back"><i class="bi bi-arrow-left"></i> Otro archivo</button>
+                    </div>
+                    <button type="submit" class="btn-transform-premium" id="li-generate"><i class="bi bi-stars"></i> Generar CV</button>
+                </form>
+
+                <div class="error-panel" id="li-error" role="alert" style="display:none;">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <div><strong>No se ha podido completar</strong><p id="li-error-detail"></p></div>
                 </div>
             </div>
 

@@ -176,6 +176,20 @@ def generate_harvard_docx(cv_data: dict, output_path: str) -> str:
         p = doc.add_paragraph(" · ".join(cv_data["idiomas"]))
         p.style.font.size = Pt(10)
 
+    # ── Proyectos ──
+    if cv_data.get("proyectos"):
+        add_section("Proyectos")
+        for proj in cv_data["proyectos"]:
+            if not isinstance(proj, dict):
+                proj = {"nombre": str(proj)}
+            p = doc.add_paragraph()
+            run_proj = p.add_run(proj.get("nombre", ""))
+            run_proj.bold = True
+            run_proj.font.size = Pt(10.5)
+            p.paragraph_format.space_after = Pt(1)
+            if proj.get("descripcion"):
+                doc.add_paragraph(proj["descripcion"])
+
     # Guardar
     doc.save(output_path)
     return output_path
