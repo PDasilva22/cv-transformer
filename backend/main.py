@@ -26,6 +26,7 @@ from generators.harvard_md import generate_harvard_md, extract_text_from_markdow
 from generators.harvard_latex import generate_harvard_latex
 from generators.templates import list_templates
 from share import SHARES
+from linkedin_import import LinkedInImportError, MAX_ZIP_BYTES, importar_linkedin
 
 # ── Logging ──
 logging.basicConfig(
@@ -193,7 +194,7 @@ async def transform_cv(
         raise HTTPException(500, f"Error al extraer texto del PDF: {e}")
 
     if not raw_text or len(raw_text.strip()) < 50:
-        cleanup(pdf_path)
+        cleanup(upload_path)
         analytics["total_errors"] += 1
         raise HTTPException(400, "El PDF no contiene suficiente texto. ¿Es un documento escaneado? Prueba con OCR.")
 
@@ -319,14 +320,14 @@ async def transform_stream(
 
         content = await file.read()
         upload_path = UPLOAD_DIR / f"{job_id}_{file.filename}"
-        with open(upload_path, "wb") as f:
-            f.write(content)
 
         # Extracción
         yield f"data: {json.dumps({'event': 'progress', 'stage': 'extracting', 'progress': 15})}\n\n"
         await asyncio.sleep(0.1)
 
         try:
+            with open(upload_path, "wb") as f:
+                f.write(content)
             if ext in ("md", "markdown"):
                 raw_text = extract_text_from_markdown(str(upload_path))
             else:
@@ -334,6 +335,9 @@ async def transform_stream(
         except Exception as e:
             yield f"data: {json.dumps({'event': 'error', 'message': str(e)})}\n\n"
             return
+        finally:
+            # Con el texto extraído ya no hace falta: se borra también si algo falla después
+            cleanup(upload_path)
 
         if not raw_text or len(raw_text.strip()) < 50:
             yield f"data: {json.dumps({'event': 'error', 'message': 'Texto insuficiente en el documento'})}\n\n"
@@ -364,7 +368,6 @@ async def transform_stream(
             yield f"data: {json.dumps({'event': 'error', 'message': f'Error generando: {e}'})}\n\n"
             return
 
-        cleanup(upload_path)
         yield f"data: {json.dumps({'event': 'complete', 'job_id': job_id, 'progress': 100, 'result_url': f'/api/preview/{job_id}'})}\n\n"
 
     return StreamingResponse(event_stream(), media_type="text/event-stream",
@@ -385,16 +388,17 @@ async def transform_batch(
             content = await file.read()
             ext = file.filename.lower().rsplit(".", 1)[-1] if "." in file.filename else ""
 
-            # Guardar
+            # Guardar y extraer; la subida se borra siempre, aunque falle la extracción
             upload_path = UPLOAD_DIR / f"batch_{uuid.uuid4().hex[:8]}_{file.filename}"
-            with open(upload_path, "wb") as f:
-                f.write(content)
-
-            # Extraer
-            if ext in ("md", "markdown"):
-                raw_text = extract_text_from_markdown(str(upload_path))
-            else:
-                raw_text = extract_text_from_pdf(str(upload_path))
+            try:
+                with open(upload_path, "wb") as f:
+                    f.write(content)
+                if ext in ("md", "markdown"):
+                    raw_text = extract_text_from_markdown(str(upload_path))
+                else:
+                    raw_text = extract_text_from_pdf(str(upload_path))
+            finally:
+                cleanup(upload_path)
 
             # Parsear
             cv_data = parse_cv_with_ai(raw_text, provider=provider, model=model)
@@ -409,7 +413,6 @@ async def transform_batch(
             else:
                 result_path = generate_harvard_md(cv_data, str(output_path) + ".md")
 
-            cleanup(upload_path)
             results.append({
                 "filename": file.filename,
                 "status": "success",
@@ -486,6 +489,30 @@ async def build_cv(data: dict):
 
     except Exception as e:
         raise HTTPException(500, f"Error al generar CV: {e}")
+
+
+@app.post("/api/import/linkedin")
+def import_linkedin(
+    file: UploadFile = File(...),
+    provider: str = Form("openrouter"),
+    model: Optional[str] = Form(None),
+):
+    """
+    Importa el ZIP de datos (sin IA) o el PDF de perfil (con IA) de LinkedIn.
+    Devuelve los datos para revisarlos; el CV se genera después con /api/build.
+    """
+    # Endpoint síncrono: FastAPI lo ejecuta en un hilo y no bloquea el servidor
+    content = file.file.read(MAX_ZIP_BYTES + 1)
+    try:
+        origen, cv, avisos = importar_linkedin(content, provider, model)
+    except LinkedInImportError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        # Sin datos del perfil en el log
+        logger.error(f"Error importando de LinkedIn: {type(e).__name__}")
+        raise HTTPException(502, "La IA no ha podido analizar el PDF. Comprueba el proveedor "
+                                 "elegido o importa el ZIP, que no necesita IA.")
+    return {"origen": origen, "cv": cv, "avisos": avisos}
 
 
 @app.post("/api/enhance")

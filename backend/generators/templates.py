@@ -10,6 +10,14 @@ Harvard es la plantilla por defecto y vive en harvard_pdf.py
 
 TEMPLATES = {}
 
+# Disposición que necesita el HTML común en cualquier plantilla: sin esto,
+# empresa y fechas (o las habilidades entre sí) salen pegadas.
+LAYOUT_CSS = """
+.item-header, .item-subheader { display: flex; justify-content: space-between; }
+.skills-list { display: flex; flex-wrap: wrap; gap: 3pt 12pt; }
+.experience-item, .education-item { margin-bottom: 8pt; }
+"""
+
 MODERN_CSS = """
 @page { size: A4; margin: 1.6cm 1.6cm; }
 body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
@@ -47,9 +55,9 @@ h1 { font-size: 26pt; font-weight: 700; margin: 24pt 0 2pt 130pt;
 .section-title { font-size: 10.5pt; font-weight: 700; color: #ef476f;
                  text-transform: uppercase; letter-spacing: 2pt;
                  border-bottom: 1pt solid #ef476f;
-                 margin: 12pt 0 6pt 130pt; padding-left: 0; }
-.section-title, .item-header, .item-subheader, .item-desc, ul.logros,
-.experience-item, .skill-item { margin-left: 130pt; margin-right: 40pt; }
+                 margin: 12pt 40pt 6pt 130pt; padding-left: 0; }
+.section-title, body > .item-desc, .experience-item, .education-item,
+.skills-list, .cert-list { margin-left: 130pt; margin-right: 40pt; }
 .item-header { font-weight: 700; font-size: 10.5pt; }
 .item-subheader { font-style: italic; color: #8d99ae; font-size: 9pt; }
 .item-desc { color: #495057; margin-top: 3pt; }
@@ -78,9 +86,9 @@ ul.logros { padding-left: 18pt; margin: 4pt 0; }
 ul.logros li { margin-bottom: 3pt; }
 """
 
-TEMPLATES["modern"] = MODERN_CSS
-TEMPLATES["creative"] = CREATIVE_CSS
-TEMPLATES["academic"] = ACADEMIC_CSS
+TEMPLATES["modern"] = LAYOUT_CSS + MODERN_CSS
+TEMPLATES["creative"] = LAYOUT_CSS + CREATIVE_CSS
+TEMPLATES["academic"] = LAYOUT_CSS + ACADEMIC_CSS
 
 
 def get_template_css(name: str) -> str | None:

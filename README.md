@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-2.0.0-crimson?style=for-the-badge" alt="Version">
-  <img src="https://img.shields.io/badge/tests-61%2F61-brightgreen?style=for-the-badge" alt="Tests">
+  <img src="https://img.shields.io/badge/tests-153%20passed-brightgreen?style=for-the-badge" alt="Tests">
   <img src="https://img.shields.io/badge/coverage-79%25-yellow?style=for-the-badge" alt="Coverage">
   <img src="https://img.shields.io/badge/python-3.12-blue?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/license-MIT-lightgrey?style=for-the-badge" alt="License">
@@ -22,12 +22,13 @@ Sube tu CV en PDF o Markdown, y la IA lo analiza, extrae cada detalle y genera u
 en **formato Harvard** impecable. Pero no se queda ahí — también puedes **crear uno desde cero** con un wizard 
 guiado, o **mejorar tu CV actual** con sugerencias accionables de la IA.
 
-### ✨ Tres modos, un solo motor
+### ✨ Cuatro modos, un solo motor
 
 | Modo | Descripción | Resultado |
 |---|---|---|
 | 🔄 **Transformar** | Sube un CV y la IA lo convierte a Harvard | PDF, DOCX, MD o JSON |
 | ✏️ **Crear nuevo** | Wizard de 3 pasos para construir tu CV desde cero | Documento Harvard profesional |
+| 💼 **LinkedIn** | Importa los datos que descargas de LinkedIn y revísalos antes de generar | PDF, DOCX, MD, LaTeX o JSON |
 | 🌟 **Mejorar** | La IA analiza tu CV y te dice qué cambiar | Puntuación, fortalezas, mejoras, verbos, keywords |
 
 ---
@@ -154,6 +155,7 @@ ollama pull llama3.2     # fallback ligero
 | Endpoint | Método | Descripción |
 |---|---|---|
 | `/api/build` | `POST` | Crea CV Harvard desde datos JSON |
+| `/api/import/linkedin` | `POST` | Importa el ZIP o PDF de LinkedIn → datos JSON para `/api/build` |
 | `/api/enhance` | `POST` | Analiza CV y sugiere **mejoras profesionales** |
 | `/api/sample-preview` | `GET` | CV Harvard de ejemplo (`?format=pdf\|md\|json`) |
 
@@ -195,14 +197,39 @@ curl -X POST http://localhost:8009/api/build \
 
 ---
 
+## 💼 Importar desde LinkedIn
+
+La app no se conecta a LinkedIn ni pide tu cuenta: importa archivos que descargas tú.
+
+| Archivo | Cómo conseguirlo | IA |
+|---|---|---|
+| **ZIP de tus datos** (recomendado) | Desde un ordenador: *Yo → Ajustes y privacidad → Privacidad de datos → Descargar tus datos*. Pide el archivo completo (la opción más amplia); LinkedIn te avisará por correo y puede tardar 24 horas. Si marcas solo *Perfil*, llegará sin experiencia, formación ni contacto ([ayuda](https://www.linkedin.com/help/linkedin/answer/a1339364)) | No |
+| **PDF del perfil** | Desde un ordenador, en tu perfil: *Más* o *Recursos → Guardar en PDF*. LinkedIn solo lo ofrece con el perfil en inglés ([ayuda](https://www.linkedin.com/help/linkedin/answer/a541960)) | Sí |
+
+Sube el archivo en la pestaña **LinkedIn**, revisa los datos y genera el CV. Por API:
+
+```bash
+curl -X POST http://localhost:8009/api/import/linkedin -F "file=@linkedin.zip"
+# → {"origen": "zip", "cv": {...}, "avisos": [...]}   (envía "cv" a /api/build)
+```
+
+- Se importan perfil, puestos, formación, aptitudes, idiomas, certificaciones, proyectos, correo y teléfono. Dirección, fecha de nacimiento, mensajes y contactos no se leen o se descartan.
+- La URL pública de tu perfil no viene en el ZIP; añádela en la revisión.
+- Fechas y niveles de idioma se escriben en español, como los títulos del documento.
+- El ZIP se lee en memoria y con límites: 50 MB en total y 5 MB por CSV descomprimido.
+- **Por qué no hay botón «Conectar con LinkedIn»:** su [API abierta](https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2) solo da nombre, foto y correo, y sus [condiciones](https://www.linkedin.com/legal/user-agreement) prohíben el scraping.
+
+---
+
 ## 📁 Estructura del proyecto
 
 ```
 cv-transformer/
 ├── backend/
-│   ├── main.py                  # FastAPI — 11 endpoints, SSE streaming
+│   ├── main.py                  # FastAPI — endpoints REST, SSE streaming
 │   ├── extractor.py             # PDF (PyMuPDF) + Markdown
 │   ├── parser.py                # Prompt engineering + post-procesador
+│   ├── linkedin_import.py       # Importador de LinkedIn (ZIP y PDF)
 │   ├── sample_data.py           # CV de ejemplo (Elena García)
 │   ├── requirements.txt         # Dependencias Python
 │   ├── providers/
@@ -215,7 +242,7 @@ cv-transformer/
 │       ├── harvard_docx.py      # python-docx con estilos
 │       └── harvard_md.py        # Markdown estructurado ATS-friendly
 ├── frontend/
-│   ├── index.html               # SPA — 3 modos, drag & drop
+│   ├── index.html               # SPA — 4 modos, drag & drop
 │   ├── style.css                # Tema oscuro profesional
 │   └── script.js                # Lógica de wizard, preview, diff
 ├── tests/
@@ -225,7 +252,8 @@ cv-transformer/
 │   ├── test_parser.py           # Parser IA + normalización
 │   ├── test_generators.py       # PDF/DOCX/MD/JSON
 │   ├── test_providers.py        # Conexiones a providers
-│   └── fixtures/                # CVs de prueba (.md)
+│   ├── test_linkedin_import.py  # Importador de LinkedIn
+│   └── fixtures/                # CVs de prueba y CSV de LinkedIn (inventados)
 ├── start.sh                     # Script de arranque
 ├── pytest.ini                   # Configuración de tests
 └── README.md                    # Este documento
@@ -250,9 +278,7 @@ pytest --cov=backend --cov-report=term-missing
 ```
 
 ```
-✅ 61/61 tests pasando
-📊 79% cobertura de código
-⚡ < 30s ejecución (sin tests slow)
+✅ 153 tests pasando (y 20 omitidos si faltan Playwright o Tesseract)
 ```
 
 ---
@@ -324,7 +350,7 @@ Ollama del host, el compose ya apunta a `host.docker.internal`.
 - [x] Exportar a LaTeX (`format=tex` en /api/build)
 - [x] Compartición con link temporal (`POST /api/share` → TTL 1min-24h, token opaco)
 - [x] Docker deploy one-click (`docker compose up`)
-- [ ] Integración con LinkedIn (importar perfil)
+- [x] Integración con LinkedIn (importar el ZIP de datos o el PDF del perfil)
 
 ---
 

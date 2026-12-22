@@ -3,6 +3,7 @@ Generador de CV en formato Harvard (PDF)
 Usa plantilla HTML + CSS → WeasyPrint
 """
 import os
+from html import escape
 from pathlib import Path
 
 # Intentar importar WeasyPrint; si no está, avisar
@@ -121,8 +122,27 @@ def generate_harvard_pdf(cv_data: dict, output_path: str,
         return _generate_placeholder_pdf(cv_data, output_path)
 
 
+def _escape_data(value):
+    """Escapa para HTML todos los textos del CV y conserva los saltos de línea."""
+    if isinstance(value, dict):
+        return {k: _escape_data(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_escape_data(v) for v in value]
+    if isinstance(value, str):
+        return escape(value).replace("\n", "<br>")
+    return value
+
+
+def _href(url: str) -> str:
+    """«linkedin.com/in/x» sin esquema sería un enlace relativo roto."""
+    return url if "://" in url else f"https://{url}"
+
+
 def _build_harvard_html(cv_data: dict) -> str:
     """Construye el HTML de la plantilla Harvard"""
+    # Los datos no son fiables (archivos subidos, IA): sin escapar, un
+    # <img src="file://…"> haría que WeasyPrint leyera archivos del servidor
+    cv_data = _escape_data(cv_data)
     p = cv_data.get("personal", {})
 
     # Contact bar
@@ -134,11 +154,11 @@ def _build_harvard_html(cv_data: dict) -> str:
     if p.get("ubicacion"):
         contact_parts.append(f'<span>{p["ubicacion"]}</span>')
     if p.get("linkedin"):
-        contact_parts.append(f'<a href="{p["linkedin"]}">LinkedIn</a>')
+        contact_parts.append(f'<a href="{_href(p["linkedin"])}">LinkedIn</a>')
     if p.get("github"):
-        contact_parts.append(f'<a href="{p["github"]}">GitHub</a>')
+        contact_parts.append(f'<a href="{_href(p["github"])}">GitHub</a>')
     if p.get("web"):
-        contact_parts.append(f'<a href="{p["web"]}">Web</a>')
+        contact_parts.append(f'<a href="{_href(p["web"])}">Web</a>')
 
     html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>
 <h1>{p.get('nombre', 'Nombre Completo')}</h1>
@@ -202,6 +222,19 @@ def _build_harvard_html(cv_data: dict) -> str:
         for lang in cv_data["idiomas"]:
             html += f'<span>• {lang}</span>'
         html += '</div>'
+
+    # Proyectos
+    if cv_data.get("proyectos"):
+        html += '<div class="section-title">Proyectos</div>'
+        for proj in cv_data["proyectos"]:
+            if not isinstance(proj, dict):
+                proj = {"nombre": proj}
+            html += f'''<div class="experience-item">
+<div class="item-header"><span>{proj.get("nombre", "")}</span></div>
+'''
+            if proj.get("descripcion"):
+                html += f'<div class="item-desc">{proj["descripcion"]}</div>'
+            html += '</div>'
 
     html += '</body></html>'
     return html
