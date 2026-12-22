@@ -759,7 +759,14 @@ function addExperience() {
     container.appendChild(card);
 }
 
+// El panel de error general está en «Transformar» y no se ve desde el asistente
+function buildError(mensaje) {
+    $('#build-error-detail').textContent = mensaje || '';
+    $('#build-error').style.display = mensaje ? 'flex' : 'none';
+}
+
 async function buildCV() {
+    buildError('');
     const data = {
         personal: {
             nombre: document.getElementById('build-nombre')?.value || 'Sin nombre',
@@ -823,7 +830,8 @@ async function buildCV() {
         a.click();
         notify('success', '¡CV creado desde cero con éxito!');
     } catch (err) {
-        showError('Error', err.message);
+        // fetch lanza TypeError si no hay conexión, con un texto en inglés del navegador
+        buildError(err instanceof TypeError ? 'No se ha podido conectar con el servidor. Inténtalo de nuevo.' : err.message);
     }
 }
 

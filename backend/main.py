@@ -320,14 +320,14 @@ async def transform_stream(
 
         content = await file.read()
         upload_path = UPLOAD_DIR / f"{job_id}_{file.filename}"
-        with open(upload_path, "wb") as f:
-            f.write(content)
 
         # Extracción
         yield f"data: {json.dumps({'event': 'progress', 'stage': 'extracting', 'progress': 15})}\n\n"
         await asyncio.sleep(0.1)
 
         try:
+            with open(upload_path, "wb") as f:
+                f.write(content)
             if ext in ("md", "markdown"):
                 raw_text = extract_text_from_markdown(str(upload_path))
             else:
@@ -335,6 +335,9 @@ async def transform_stream(
         except Exception as e:
             yield f"data: {json.dumps({'event': 'error', 'message': str(e)})}\n\n"
             return
+        finally:
+            # Con el texto extraído ya no hace falta: se borra también si algo falla después
+            cleanup(upload_path)
 
         if not raw_text or len(raw_text.strip()) < 50:
             yield f"data: {json.dumps({'event': 'error', 'message': 'Texto insuficiente en el documento'})}\n\n"
@@ -365,7 +368,6 @@ async def transform_stream(
             yield f"data: {json.dumps({'event': 'error', 'message': f'Error generando: {e}'})}\n\n"
             return
 
-        cleanup(upload_path)
         yield f"data: {json.dumps({'event': 'complete', 'job_id': job_id, 'progress': 100, 'result_url': f'/api/preview/{job_id}'})}\n\n"
 
     return StreamingResponse(event_stream(), media_type="text/event-stream",
@@ -386,16 +388,17 @@ async def transform_batch(
             content = await file.read()
             ext = file.filename.lower().rsplit(".", 1)[-1] if "." in file.filename else ""
 
-            # Guardar
+            # Guardar y extraer; la subida se borra siempre, aunque falle la extracción
             upload_path = UPLOAD_DIR / f"batch_{uuid.uuid4().hex[:8]}_{file.filename}"
-            with open(upload_path, "wb") as f:
-                f.write(content)
-
-            # Extraer
-            if ext in ("md", "markdown"):
-                raw_text = extract_text_from_markdown(str(upload_path))
-            else:
-                raw_text = extract_text_from_pdf(str(upload_path))
+            try:
+                with open(upload_path, "wb") as f:
+                    f.write(content)
+                if ext in ("md", "markdown"):
+                    raw_text = extract_text_from_markdown(str(upload_path))
+                else:
+                    raw_text = extract_text_from_pdf(str(upload_path))
+            finally:
+                cleanup(upload_path)
 
             # Parsear
             cv_data = parse_cv_with_ai(raw_text, provider=provider, model=model)
@@ -410,7 +413,6 @@ async def transform_batch(
             else:
                 result_path = generate_harvard_md(cv_data, str(output_path) + ".md")
 
-            cleanup(upload_path)
             results.append({
                 "filename": file.filename,
                 "status": "success",

@@ -304,6 +304,10 @@
                             <div class="form-group full"><label>Idiomas (coma)</label><input type="text" id="build-idiomas" placeholder="Español, Inglés C1"></div>
                             <div class="form-group full"><label>Certificaciones (una por línea)</label><textarea id="build-certs" rows="2" placeholder="AWS Architect (2023)"></textarea></div>
                         </div>
+                        <div class="error-panel" id="build-error" role="alert" style="display:none;">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <div><strong>No se ha podido generar el CV</strong><p id="build-error-detail"></p></div>
+                        </div>
                         <div class="wizard-nav"><button class="btn-wizard-back" data-wizard-goto="2"><i class="bi bi-arrow-left"></i> Anterior</button><button class="btn-transform-premium" id="btn-build"><i class="bi bi-stars"></i> Generar CV Harvard</button></div>
                     </div>
                 </div>
