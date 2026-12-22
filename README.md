@@ -203,7 +203,7 @@ La app no se conecta a LinkedIn ni pide tu cuenta: importa archivos que descarga
 
 | Archivo | Cómo conseguirlo | IA |
 |---|---|---|
-| **ZIP de tus datos** (recomendado) | Desde un ordenador: *Yo → Ajustes y privacidad → Privacidad de datos → Descargar tus datos*. Elige los datos del perfil y LinkedIn te avisará por correo en unos minutos ([ayuda](https://www.linkedin.com/help/linkedin/answer/a1339364)) | No |
+| **ZIP de tus datos** (recomendado) | Desde un ordenador: *Yo → Ajustes y privacidad → Privacidad de datos → Descargar tus datos*. Marca *Perfil* (*Profile*) y LinkedIn te avisará por correo; si faltan datos, pide el archivo completo, que puede tardar 24 horas ([ayuda](https://www.linkedin.com/help/linkedin/answer/a1339364)) | No |
 | **PDF del perfil** | Desde un ordenador, en tu perfil: *Más* o *Recursos → Guardar en PDF*. LinkedIn solo lo ofrece con el perfil en inglés ([ayuda](https://www.linkedin.com/help/linkedin/answer/a541960)) | Sí |
 
 Sube el archivo en la pestaña **LinkedIn**, revisa los datos y genera el CV. Por API:
